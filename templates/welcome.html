@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Welcome to EduEval{% endblock %}
+{% block content %}
+
+<div class="container mt-5">
+  <div class="welcome-wrapper d-flex flex-wrap justify-content-between align-items-start">
+    
+    <!-- Left Panel: Logo + Info -->
+    <div class="col-md-5 logo-section text-center text-md-start">
+      <img src="{{url_for('static', filename='img/edueval.jpg')}}" alt="EduEval Logo" class="img-fluid mb-3">
+      <h1>Welcome to EduEval</h1>
+      <p>An intelligent platform for auto-grading and plagiarism detection of student assignments.</p>
+    </div>
+
+    <!-- Right Panel: Student + Teacher Cards -->
+    <div class="col-md-6 d-flex flex-wrap gap-4 justify-content-center">
+      
+      <!-- Student Card -->
+      <div class="user-card">
+        <img src="{{ url_for('static', filename='img/stu.webp') }}" alt="Student Avatar" class="avatar">
+        <h4>Student Portal</h4>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-glow btn-lg">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-glow btn-lg">Register</a>
+      </div>
+
+      <!-- Teacher Card -->
+      <div class="user-card">
+        <img src="{{ url_for('static', filename='img/teacher.jpg') }}" alt="Teacher Avatar" class="avatar">
+        <h4>Teacher Portal</h4>
+        <a href="{{ url_for('auth.teacher_login') }}" class="btn btn-glow btn-lg">Login</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

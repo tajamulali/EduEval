@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Student History{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="glass-card p-4">
+    <h4 class="text-primary mb-4">Grade History - {{ records[0].student_name if records else 'Unknown' }}</h4>
+
+    <div class="table-responsive">
+      <table class="table table-bordered bg-white shadow-sm align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Score</th>
+            <th>Feedback</th>
+            <th>Rubric</th>
+            <th>Plagiarism</th>
+            <th>File</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td class="text-center fw-semibold">{{ r.final_score }}/100</td>
+            <td>{{ r.feedback or "—" }}</td>
+            <td>
+              {% if r.rubric_dict %}
+                <ul class="mb-0 ps-3 small">
+                  {% for k, v in r.rubric_dict.items() %}
+                    <li><strong>{{ k|capitalize }}:</strong> {{ v }}/100</li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <span class="text-muted">No rubric available</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              {% if r.plagiarism_score is not none %}
+                {% if r.plagiarism_score >= 50 %}
+                  <span class="badge bg-danger">⚠ {{ r.plagiarism_score }}%</span>
+                {% elif r.plagiarism_score >= 20 %}
+                  <span class="badge bg-warning text-dark">{{ r.plagiarism_score }}%</span>
+                {% else %}
+                  <span class="badge bg-success">{{ r.plagiarism_score }}%</span>
+                {% endif %}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <a href="/{{ r.file_path }}" target="_blank" class="btn btn-sm btn-outline-primary">🔗 View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

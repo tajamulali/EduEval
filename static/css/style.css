@@ -1,0 +1,474 @@
+@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@600&display=swap');
+
+:root {
+  --primary: #4a90e2;       /* Soft blue */
+  --accent: #50e3c2;        /* Teal accent */
+  --text-dark: #111;
+  --text-muted: #6c757d;
+  --bg-light: #ffffff;
+  --bg-grey: #f8f9fa;
+  --nav-bg: #1e1e2f;
+  --footer-bg: #1e1e2f;
+}
+
+body {
+  margin: 0;
+  padding-top: 60px;
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  background-color: var(--nav-bg) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  height: 60px;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 999;
+}
+
+.navbar-brand {
+  color: var(--primary) !important;
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: 0.5px;
+}
+
+.navbar-text {
+  color: #ccc;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  border-radius: 8px;
+  transition: 0.2s ease;
+  font-weight: 500;
+  padding: 8px 18px;
+}
+
+.btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  border: none;
+  color: #fff;
+}
+
+.btn-secondary {
+  background-color: var(--accent);
+  border: none;
+  color: #fff;
+}
+
+/* ===== CONTAINERS & FORMS ===== */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.content-wrapper {
+  padding: 2rem 1rem;
+  min-height: 80vh;
+}
+
+/* ===== TABLES ===== */
+.table {
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table th {
+  background-color: var(--bg-grey);
+}
+
+.table td, .table th {
+  padding: 12px;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  background-color: var(--footer-bg);
+  color: var(--text-muted);
+  text-align: center;
+  padding: 12px 0;
+  font-size: 0.85rem;
+  border-top: 1px solid #333;
+}
+
+/* ===== PARTICLE BACKGROUND ===== */
+.cyber-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: float linear infinite;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.1);
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateY(-50px) scale(1.2);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.3;
+  }
+}
+
+
+/* Utility */
+.text-muted {
+  color: var(--text-muted);
+}
+
+h4, h3, h2 {
+  color: var(--nav-bg);
+}
+
+
+/* Main Wrapper Glass Box */
+
+.welcome-wrapper {
+  background: #add8e6;
+  border-radius: 20px;
+  padding: 50px 40px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.logo-section img {
+  max-height: 180px;
+  border-radius: 12px;
+}
+
+.logo-section h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #1a1a1a;
+}
+
+.logo-section p {
+  font-size: 1.1rem;
+  color: #333;
+  margin-top: 10px;
+}
+
+.user-card {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  padding: 30px 25px;
+  width: 100%;
+  max-width: 300px;
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.user-card:hover {
+  transform: translateY(-6px);
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.btn-glow {
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  color: white;
+  padding: 12px 22px;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: 0.3s ease;
+  border: none;
+  margin: 10px 0;
+}
+
+.btn-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Login Card - Sky Blue Floating Style */
+.login-card {
+  background: #e0f7ff; /* soft sky blue */
+  border-radius: 20px;
+  padding: 40px 30px;
+  box-shadow: 0 20px 50px rgba(0, 123, 255, 0.25); /* floating effect */
+  animation: floatCard 0.9s ease-out forwards;
+  transform: translateY(20px);
+  opacity: 0;
+}
+
+/* Float In Animation */
+@keyframes floatCard {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.login-card h3 {
+  font-weight: 700;
+  color: #00264d;
+  margin-bottom: 25px;
+}
+
+.login-card .form-label {
+  margin-top: 10px;
+  font-weight: 600;
+  color: #003366;
+}
+
+.login-card input {
+  margin-bottom: 15px;
+  border-radius: 12px;
+  border: 1px solid #a6c9e2;
+  padding: 10px 14px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.login-card input:focus {
+  border-color: #0077cc;
+  box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.3);
+  outline: none;
+}
+
+.login-card a {
+  text-decoration: none;
+  color: #004080;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.login-card a:hover {
+  color: #00264d;
+}
+
+/* Register Card */
+.register-card {
+  background: #e0f7ff; /* soft sky blue background */
+  border-radius: 20px;
+  padding: 40px 30px;
+  box-shadow: 0 20px 50px rgba(0, 123, 255, 0.25);
+  animation: floatCard 0.9s ease-out forwards;
+  transform: translateY(20px);
+  opacity: 0;
+}
+
+/* Float animation already defined */
+@keyframes floatCard {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.register-card h3 {
+  font-weight: 700;
+  color: #00264d;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.register-card .form-label {
+  font-weight: 600;
+  color: #003366;
+}
+
+.register-card .form-control,
+.register-card .form-select {
+  border-radius: 12px;
+  border: 1px solid #a6c9e2;
+  padding: 10px 14px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  margin-bottom: 12px;
+}
+
+.register-card .form-control:focus,
+.register-card .form-select:focus {
+  border-color: #0077cc;
+  box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.3);
+  outline: none;
+}
+
+/* Teacher Login Card - Clean Floating Look */
+.teacher-card {
+  background: #e8f1ff; /* subtle blue tint for teachers */
+  border-radius: 20px;
+  padding: 40px 30px;
+  box-shadow: 0 20px 50px rgba(0, 102, 204, 0.25);
+  animation: floatCard 0.9s ease-out forwards;
+  transform: translateY(20px);
+  opacity: 0;
+}
+
+.teacher-card h3 {
+  font-weight: 700;
+  color: #003366;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.teacher-card .form-label {
+  font-weight: 600;
+  color: #004080;
+}
+
+.teacher-card .form-control {
+  border-radius: 12px;
+  border: 1px solid #b3cde8;
+  padding: 10px 14px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  margin-bottom: 12px;
+}
+
+.teacher-card .form-control:focus {
+  border-color: #0066cc;
+  box-shadow: 0 0 0 0.15rem rgba(0, 102, 204, 0.3);
+  outline: none;
+}
+
+/* Button style for teacher */
+.btn-admin {
+  background-color: #004080;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 10px;
+  font-weight: bold;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.btn-admin:hover {
+  background-color: #0059b3;
+  transform: translateY(-1px);
+}
+
+
+/* student dashboard*/
+  .sidebar {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 60px;
+    background-color: #87ceeb;
+    padding: 30px 20px;
+  }
+
+  .sidebar h5 {
+    color: white;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .sidebar button {
+    width: 100%;
+    margin-bottom: 15px;
+    font-weight: bold;
+  }
+
+  .main-content {
+    margin-left: 150px;
+    margin-top: 20px;
+    padding: 50px 30px 30px;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+  }
+
+  .section-container {
+    display: none;
+    margin-top: 20px;
+  }
+
+  .section-container.show {
+    display: block;
+  }
+
+  .welcome-msg {
+    text-align: right;
+    margin-bottom: 30px;
+  }
+
+  .stylish-heading h3 {
+    color: #00aaff; /* sky blue */
+    font-family: 'Raleway', sans-serif;
+    font-weight: 600;
+    font-size: 1.9rem;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+  }
+
+  .profile {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 10;
+}
+
+.profile img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid #00aaff;
+  object-fit: cover;
+  box-shadow: 0 0 6px rgba(0, 123, 255, 0.5);
+}
+
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  animation: fadeInUp 0.5s ease-in-out;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+  

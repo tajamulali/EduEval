@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Plagiarism Report{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="text-primary mb-4">Grade Summary Report</h3>
+
+    <form method="get" action="{{ url_for('teacher.grade_summary') }}">
+      <select name="semester" onchange="this.form.submit()" class="form-select w-auto d-inline">
+        <option value="">Select Semesters</option>
+        {% for s in semesters %}
+          <option value="{{ s }}" {% if s == selected_semester %}selected{% endif %}>Semester {{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+
+
+    <div class="d-flex justify-content-end">
+      <a href="{{ url_for('teacher.export_csv') }}?semester={{ selected_semester }}" class="btn btn-sm btn-outline-success mb-5 mt-2">
+        Export CSV
+      </a>
+    </div>
+
+
+
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover bg-white text-dark">
+        <thead class="table-light">
+          <tr>
+            <th>Student Name</th>
+            <th>Roll No</th>
+            <th>Semester</th>
+            <th>Final Grade</th>
+            <th>Plagiarism Score (%)</th>
+            <th>From Students</th>
+            <th>From Internet</th>
+            <th>Submitted At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.student_name }}</td>
+            <td>{{ r.roll_no }}</td>
+            <td>{{ r.semester }}</td>
+            <td>{{ r.final_score }}</td>
+            <td>{{ r.plagiarism_score }}%</td>
+            <td>
+              {% if r.source_matches %}
+                <ul class="mb-0">
+                  {% for s in r.source_matches %}
+                    <li>{{ s }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <span class="text-muted">None</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if r.internet_sources %}
+                <ul class="mb-0">
+                  {% for src in r.internet_sources %}
+                    <li><a href="{{ src }}" target="_blank">{{ src }}</a></li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <span class="text-muted">None</span>
+              {% endif %}
+            </td>
+            <td>{{ r.submitted_at.strftime('%d-%b-%Y %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No plagiarism data available.</p>
+  {% endif %}
+</div>
+{% endblock %}

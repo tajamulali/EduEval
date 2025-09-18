@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h5>📘 Menu</h5>
+  <button class="btn btn-light toggle-btn" data-target="#assignmentSection">View Assignment</button>
+  <div class="text-end mb-3">
+  {% if has_new_topic %}
+    <span class="badge bg-danger">🔔 New topic available</span>
+  {% endif %}
+</div>
+  <button class="btn btn-light toggle-btn" data-target="#gradesSection">View Results</button>
+  <a href="{{ url_for('profile.profile') }}" class="btn btn-outline-dark mt-4 w-100">👤 Profile Settings</a>
+</div>
+
+<!-- Main Content -->
+  <div class="profile">
+    {% if user and user.profile_pic %}
+      <img src="/{{ user.profile_pic }}" alt="Profile Picture">
+    {% else %}
+      <img src="/static/default_user.png" alt="Default">
+    {% endif %}
+  </div>
+
+<div class="main-content">
+    <div class="welcome-msg stylish-heading">
+      <h3>Welcome, {{ session.name }}!</h3>
+    </div>
+
+  <!-- Assignment Section -->
+  <div class="section-container" id="assignmentSection">
+    <h4 class="mb-3">Assignment Topic</h4>
+    {% if topics %}
+      {% for topic in topics %}
+        <div class="card shadow mb-4">
+          <div class="card-body">
+            <h5 class="card-title">{{ topic.title }}</h5>
+            <p class="card-text">{{ topic.description }}</p>
+            <div class="small">Semester: {{ topic.semester }}<br>Posted by: {{ topic.teacher_name }}</div>
+              {% if topic.deadline %}
+                  <div class="small mt-2 text-danger fw-bold">
+                    Deadline: {{ topic.deadline.strftime('%Y-%m-%d %H:%M') }}
+                  </div>
+              {% else %}
+                No deadline
+              {% endif %}
+            </p>
+
+            {% if topic.deadline and topic.deadline < current_time %}
+              <div class="alert alert-warning p-2">⛔ Deadline has passed.</div>
+            {% else %}
+
+              <!-- Upload Assignment Form per topic -->
+              <form action="{{ url_for('student.upload') }}" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="topic_id" value="{{ topic.id }}">
+                <input type="hidden" name="teacher_id" value="{{ topic.posted_by }}">
+                <div class="row g-2">
+                  <div class="col-md-9">
+                    <input type="file" name="assignment" class="form-control" required>
+                  </div>
+                  <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-success">Upload Assignment</button>
+                  </div>
+                </div>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="alert alert-info">No topics available for your semester yet.</div>
+    {% endif %}
+  </div>
+
+
+  <!-- Grades Section -->
+  <div class="section-container" id="gradesSection">
+    <h4 class="mb-3">Your Graded Assignments</h4>
+    {% if grades %}
+    <div class="table-responsive">
+      <table class="table table-bordered bg-white text-black">
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Grade</th>
+            <th>Feedback</th>
+            <th>Plagiarism</th>
+            <th>Graded By</th>
+            <th>File</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in grades %}
+          <tr>
+            <td>{{ g.topic_title }}</td>
+            <td>{{ g.final_score }}/100</td>
+            <td>
+              {{ g.feedback }}
+              {% if g.rubric_scores %}
+              <a class="btn btn-link btn-sm mt-2" data-bs-toggle="collapse" href="#rubric-{{ loop.index }}" role="button">
+                Show rubric scores
+              </a>
+              <div class="collapse" id="rubric-{{ loop.index }}">
+                <ul class="list-group mt-2">
+                  {% for key, value in g.rubric_dict.items() %}
+                  <li class="list-group-item d-flex justify-content-between">
+                    <strong>{{ key|capitalize }}</strong>
+                    <span>{{ value }}/100</span>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+            </td>
+            <td>{{ g.plagiarism_score }}%
+              {% if g.plagiarism_score is not none and g.plagiarism_score >= 50 %}
+                <div class="text-danger mt-2 small">
+                  ⚠️ <strong>Potential Plagiarism</strong><br>
+                  {% if g.source_matches %}
+                  <strong>Matched Students:</strong> {{ g.source_matches | join(", ") }}<br>
+                  {% endif %}
+                  🌐 Internet Sources:
+                  {% if g.internet_sources %}
+                  <ul class="mb-0">
+                    {% for url in g.internet_sources %}
+                    <li><a href="{{ url }}" target="_blank">{{ url }}</a></li>
+                    {% endfor %}
+                  </ul>
+                  {% else %}
+                  <span class="small">No internet sources found.</span><br>
+                  {% endif %}
+                </div>
+                {% endif %}
+            </td>
+            <td>{{ g.teacher_name }}</td>
+            <td><a href="/{{ g.file_path }}" target="_blank" class="text-primary">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No graded assignments available.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Toggle Script -->
+<script>
+  const buttons = document.querySelectorAll('.toggle-btn');
+  const sections = document.querySelectorAll('.section-container');
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-target');
+      const target = document.querySelector(targetId);
+
+      // Collapse all other sections
+      sections.forEach(sec => {
+        if (sec !== target) sec.classList.remove('show');
+      });
+
+      // Toggle the clicked section
+      target.classList.toggle('show');
+    });
+  });
+</script>
+{% endblock %}

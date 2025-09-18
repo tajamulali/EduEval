@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h5>🧑‍🏫 Teacher Panel</h5>
+  <button class="btn btn-light toggle-btn" data-target="#postTopic">Assignments</button>
+  <button class="btn btn-light toggle-btn" data-target="#uploadIdeal">Ideal Answer</button>
+  <button class="btn btn-light toggle-btn" data-target="#viewSubs">
+    Submissions
+    {% if new_submissions > 0 %}
+      <span class="badge bg-danger ms-2">📝 {{ new_submissions }}</span>
+    {% endif %}
+  </button>
+  <button class="btn btn-light toggle-btn" data-target="#gradeAll">Grade All</button>
+
+  <a href="{{ url_for('teacher.grade_summary') }}" class="btn btn-light w-100 fw-bold">Grade Summary</a>
+
+  <a href="{{ url_for('profile.profile') }}" class="btn btn-outline-dark mt-5 w-100 fw-bold">👤 Profile Settings</a>
+</div>
+
+<div class="profile">
+  {% if teacher and teacher.profile_pic %}
+    <img src="/{{ teacher.profile_pic }}" alt="Profile Picture">
+  {% else %}
+    <img src="/static/default_user.png" alt="Default">
+  {% endif %}
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+   <div class="welcome-msg stylish-heading">
+      <h3>Welcome, {{ session.name }}!</h3>
+    </div>
+
+<!-- Topics Section -->
+<div class="section-container" id="postTopic">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Your Posted Topics</h4>
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#postTopicModal">
+      ➕ Post New Topic
+    </button>
+  </div>
+
+  {% if all_topics %}
+  <div class="row">
+    {% for t in all_topics %}
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm border-0 bg-white text-dark h-100">
+        <div class="card-body">
+          <h5 class="card-title text-primary">{{ t.title }}</h5>
+          <p class="card-text">{{ t.description }}</p>
+          <div class="small text-muted mb-2">
+            🎓 Semester: {{ t.semester }}<br>
+            ⏳ Deadline: {{ t.deadline.strftime('%Y-%m-%d %H:%M') if t.deadline else '—' }}<br>
+            🗓️ Posted: {{ t.posted_at.strftime('%Y-%m-%d') }}
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-sm btn-outline-primary" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#editModal{{ t.id }}">
+              Edit
+            </button>
+
+            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-topic-id="{{ t.id }}">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Edit Modal for Topic {{ t.id }} -->
+    <div class="modal fade" id="editModal{{ t.id }}" tabindex="-1" aria-labelledby="editModalLabel{{ t.id }}" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <form method="POST" action="{{ url_for('teacher.edit_topic', topic_id=t.id) }}">
+            <div class="modal-header bg-dark text-white">
+              <h5 class="modal-title" id="editModalLabel{{ t.id }}">Edit Topic</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+              <div class="mb-3">
+                <label>Topic Title</label>
+                <input type="text" name="title" class="form-control" value="{{ t.title }}" required>
+              </div>
+
+              <div class="mb-3">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="3" required>{{ t.description }}</textarea>
+              </div>
+
+              <div class="mb-3">
+                <label>Deadline</label>
+                <input type="datetime-local" name="deadline" class="form-control" 
+                      value="{{ t.deadline.strftime('%Y-%m-%dT%H:%M') if t.deadline else '' }}" required>
+              </div>
+
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-success">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted">No topics posted yet.</p>
+  {% endif %}
+</div>
+
+
+  <!-- Upload Ideal Answer -->
+  <div class="section-container" id="uploadIdeal">
+    <h4 class="mb-3">Upload Ideal Answer</h4>
+    <form action="{{ url_for('teacher.upload_ideal') }}" method="POST" enctype="multipart/form-data">
+      <input type="file" name="ideal" class="form-control mb-3" required accept=".txt">
+      <button type="submit" class="btn btn-secondary w-100">Upload</button>
+    </form>
+  </div>
+
+  <!-- View Submissions -->
+  <div class="section-container" id="viewSubs">
+    <h4 class="mb-3">Student Submissions</h4>
+    {% if submissions %}
+    <div class="table-responsive">
+      <table class="table table-bordered bg-white text-black table-sm">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>File</th>
+            <th>Grade</th>
+            <th>Feedback</th>
+            <th>Plagiarism</th>
+            <th>Action</th>
+            <th>History</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in submissions %}
+          <tr>
+            <td>
+              <strong>{{ s.student_name }}</strong><br>
+              <small>Roll No: {{ s.roll_no }}<br>Semester: {{ s.semester }}<br>Topic: {{ s.topic_title }}</small>
+            </td>
+            <td>
+              {% if s.file_path %}
+              <a href="/{{ s.file_path }}" target="_blank" class="text-primary">View</a>
+              {% else %}
+              <span class="text-muted">No file</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.final_score is not none %}
+              <strong>{{ s.final_score }}/100</strong>
+              {% else %}
+              <span class="text-muted">–</span>
+              {% endif %}
+            </td>
+            <td>
+              {{ s.feedback }}
+              {% if s.rubric_scores %}
+              <a class="btn btn-link btn-sm mt-2" data-bs-toggle="collapse" href="#rubric-{{ loop.index }}" role="button">
+                Show rubric scores
+              </a>
+              <div class="collapse" id="rubric-{{ loop.index }}">
+                <ul class="list-group mt-2">
+                  {% for key, value in s.rubric_dict.items() %}
+                  <li class="list-group-item d-flex justify-content-between">
+                    <strong>{{ key|capitalize }}</strong>
+                    <span>{{ value }}/100</span>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.plagiarism_score is not none %}
+                {% if s.plagiarism_score >= 50 %}
+                  <span class="badge bg-danger">⚠ {{ s.plagiarism_score }}%</span>
+                {% elif s.plagiarism_score >= 20 %}
+                  <span class="badge bg-warning text-dark">{{ s.plagiarism_score }}%</span>
+                {% else %}
+                  <span class="badge bg-success">{{ s.plagiarism_score }}%</span>
+                {% endif %}
+              {% else %}
+                <span class="small">Ungraded</span>
+              {% endif %}
+              {% if s.plagiarism_score is not none and s.plagiarism_score >= 50 %}
+              <div class="text-danger mt-2 small">
+                ⚠️ <strong>Potential Plagiarism</strong><br>
+                {% if s.source_matches %}
+                <strong>Matched Students:</strong> {{ s.source_matches | join(", ") }}<br>
+                {% endif %}
+                🌐 Internet Sources:
+                {% if s.internet_sources %}
+                <ul class="mb-0">
+                  {% for url in s.internet_sources %}
+                  <li><a href="{{ url }}" target="_blank">{{ url }}</a></li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <span class="small">No internet sources found.</span><br>
+                {% endif %}
+              </div>
+              {% endif %}
+
+            </td>
+            <td>
+              {% if s.final_score is not none %}
+              <span class="badge bg-secondary">Graded</span>
+              {% else %}
+              <a href="{{ url_for('teacher.grade_one', assignment_id=s.assignment_id) }}" class="btn btn-sm btn-success">Grade</a>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('teacher.student_history', student_id=s.student_id) }}" class="btn btn-outline-info btn-sm">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No new submissions.</p>
+    {% endif %}
+  </div>
+
+  <!-- Grade All -->
+  <div class="section-container" id="gradeAll">
+    <form action="{{ url_for('teacher.grade_all') }}" method="get">
+      <button type="submit" class="btn btn-success w-100">Grade All Assignments</button>
+    </form>
+  </div>
+</div>
+
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">⚠️ Confirm Deletion</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this topic? This action cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <form id="deleteTopicForm" method="POST">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal: Post New Topic -->
+<div class="modal fade" id="postTopicModal" tabindex="-1" aria-labelledby="postTopicModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('teacher.post_topic') }}">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title" id="postTopicModalLabel">Post New Assignment</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label>Topic Title</label>
+            <input type="text" class="form-control" name="title" required>
+          </div>
+          <div class="mb-3">
+            <label>Description</label>
+            <textarea class="form-control" name="description" rows="3" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label>Assign to Semester</label>
+            <select class="form-select" name="semester" required>
+              <option value="">-- Select Semester --</option>
+              {% for i in range(1, 5) %}
+              <option value="{{ i }}">Semester {{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="deadline" class="form-label">Deadline</label>
+            <input type="datetime-local" name="deadline" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-warning w-100">Post Topic</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Toggle Script -->
+<script>
+  const buttons = document.querySelectorAll('.toggle-btn');
+  const sections = document.querySelectorAll('.section-container');
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-target');
+      const target = document.querySelector(targetId);
+      sections.forEach(sec => {
+        if (sec !== target) sec.classList.remove('show');
+      });
+      target.classList.toggle('show');
+    });
+  });
+</script>
+
+<script>
+  const confirmDeleteModal = document.getElementById('confirmDeleteModal');
+  const deleteForm = document.getElementById('deleteTopicForm');
+
+  confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget;
+    const topicId = button.getAttribute('data-topic-id');
+    const actionUrl = `/teacher/delete-topic/${topicId}`;
+    deleteForm.setAttribute('action', actionUrl);
+  });
+</script>
+
+{% endblock %}
